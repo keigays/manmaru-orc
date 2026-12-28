@@ -1,0 +1,731 @@
+/* ==== 色と全体 ==== */
+
+/* 革と骨の色のHUD。画面の主役は3Dの世界 */
+:root {
+  --hide: #2e2118;
+  --bone: #fff3d9;
+  --fire: #ffb02e;
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+}
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: #7fb84a;
+  color: var(--bone);
+  font:
+    800 14px/1.4 'M PLUS Rounded 1c',
+    'Hiragino Maru Gothic ProN',
+    'Hiragino Sans',
+    sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+canvas {
+  display: block;
+}
+#gl,
+#ui {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+[hidden] {
+  display: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ==== ゲーム中の画面とボタン ==== */
+
+#left {
+  position: fixed;
+  left: calc(10px + env(safe-area-inset-left, 0px));
+  top: calc(10px + var(--sat));
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  pointer-events: none;
+}
+#b-act {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(206px + var(--sab));
+  white-space: nowrap;
+}
+#b-act:active {
+  transform: translate(-50%, 4px);
+}
+#b-mark {
+  position: fixed;
+  width: 46px;
+  height: 46px;
+  margin: -46px 0 0 -23px;
+  border-radius: 50%;
+  background: #fff3d9;
+  color: #2e2118;
+  font:
+    400 26px/46px 'Dela Gothic One',
+    sans-serif;
+  padding: 0;
+  box-shadow: 0 4px 0 #a88a5a;
+}
+#pow {
+  position: fixed;
+  right: calc(16px + env(safe-area-inset-right, 0px));
+  bottom: calc(46px + var(--sab));
+  display: grid;
+  justify-items: end;
+  gap: 10px;
+}
+#pow button {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  padding: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  color: #fff;
+  background: conic-gradient(#120c09e6 var(--p, 0%), #2e2118d9 0);
+  border: 3px solid #6b5a48;
+  font-size: 12px;
+  line-height: 1.1;
+}
+#pow #p-inv {
+  width: 84px;
+  height: 84px;
+  font-size: 14px;
+}
+#pow #p-rev {
+  width: 54px;
+  height: 54px;
+  font-size: 11px;
+  opacity: 0.95;
+}
+#pow #p-rev svg {
+  width: 20px;
+  height: 20px;
+}
+#pow #p-rol {
+  width: 88px;
+  height: 88px;
+  font-size: 14px;
+  order: 9;
+  border-color: #a33a2a;
+  background: #4a1614e6;
+}
+#pow #p-rol.on {
+  border-color: #ffb02e;
+  background: #c0302ae6;
+  box-shadow: 0 0 20px #ff5a2a;
+}
+.tale #left,
+.tale #mapbtn,
+.tale #snd,
+.tale #pow,
+.tale #b-act,
+.tale #b-mark,
+.tale #toast,
+.tale #b-key {
+  display: none !important;
+}
+#cap {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: 16%;
+  text-align: center;
+  font-size: 19px;
+  opacity: 0;
+  pointer-events: none;
+  text-shadow:
+    0 2px 8px #000,
+    0 0 3px #000;
+}
+#cap.on {
+  animation: cp 3.9s both;
+}
+@keyframes cp {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  16%,
+  80% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+#fin {
+  position: fixed;
+  inset: 0;
+  z-index: 12;
+  background: #000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+#fin > * {
+  animation: cf 1.8s 0.4s both;
+}
+#fin b {
+  font:
+    400 54px/1.1 'Dela Gothic One',
+    sans-serif;
+  text-shadow: 0 0 30px #ff4a2a;
+}
+#fin small {
+  opacity: 0.6;
+  font-size: 13px;
+  margin-top: 30px;
+}
+#choice {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  display: grid;
+  place-content: center;
+  padding: 18px;
+  background: #1c0a0acc;
+}
+#choice div {
+  background: #241014f5;
+  border: 3px solid #b0402a;
+  border-radius: 20px;
+  padding: 20px;
+  text-align: center;
+  display: grid;
+  gap: 14px;
+  max-width: 360px;
+}
+#choice b {
+  font:
+    400 24px/1.2 'Dela Gothic One',
+    sans-serif;
+  color: var(--fire);
+}
+#choice p {
+  margin: 0;
+}
+#choice .big {
+  padding: 12px 14px;
+  font-size: 17px;
+}
+#choice #ch-b {
+  background: #e6d3a8;
+  box-shadow: 0 5px 0 #9a8458;
+}
+#choice small {
+  font-size: 13px;
+  line-height: 1.6;
+  opacity: 0.85;
+}
+#card[class^='e'] {
+  --g: #ff3a1a;
+  top: 24%;
+  bottom: auto;
+}
+#pow #p-rev.on {
+  border-color: #5fe0c0;
+}
+#pow #p-aur.on {
+  border-color: #c04dff;
+  background: #4a1a6be6;
+  box-shadow: 0 0 16px #c04dff;
+}
+#pow #p-inv.on {
+  border-color: #ffd24a;
+  background: #8a5a10e6;
+  box-shadow: 0 0 18px #ffc42e;
+}
+#pow button:active {
+  transform: scale(0.94);
+}
+#b-run,
+#skip {
+  position: fixed;
+  background: #2e2118d9;
+  border-radius: 13px;
+  padding: 0 16px;
+  height: 44px;
+  font-size: 15px;
+}
+#b-run {
+  left: 14px;
+  top: calc(62px + var(--sat));
+}
+#skip {
+  right: 16px;
+  bottom: calc(36px + var(--sab));
+}
+#talk {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: flex-end;
+  padding: 16px 16px calc(120px + var(--sab));
+  background: linear-gradient(#1c140e00 40%, #1c140ecc);
+}
+#talk div {
+  width: 100%;
+  max-width: 520px;
+  margin: auto auto 0;
+  background: #241811f2;
+  border: 3px solid #c9a86a;
+  border-radius: 18px;
+  padding: 16px 20px;
+  text-align: center;
+}
+#talk b {
+  font:
+    400 22px/1.3 'Dela Gothic One',
+    sans-serif;
+  color: var(--fire);
+}
+#talk p {
+  margin: 8px 0;
+  font-size: 17px;
+  line-height: 1.7;
+  white-space: pre-line;
+}
+#talk small {
+  font-size: 13px;
+  opacity: 0.7;
+}
+#fade {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  opacity: 0;
+  pointer-events: none;
+}
+#card {
+  --g: #fff;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 21%;
+  text-align: center;
+  pointer-events: none;
+  padding: 22px 10px;
+  background: linear-gradient(90deg, #0000, #000a 25%, #000a 75%, #0000);
+}
+#card b {
+  display: block;
+  font:
+    400 clamp(30px, 10vw, 54px)/1.2 'Dela Gothic One',
+    sans-serif;
+  color: #fff;
+  text-shadow:
+    0 0 14px var(--g),
+    0 0 34px var(--g),
+    0 3px 0 #000;
+}
+#card span {
+  font-size: 16px;
+  text-shadow: 0 1px 6px #000;
+}
+#card[class*='0'] {
+  --g: #3fd0ff;
+}
+#card[class*='1'] {
+  --g: #d02aff;
+}
+#card[class*='2'] {
+  --g: #ffae1a;
+}
+#card[class^='g'] {
+  --g: #ff4a2a;
+  bottom: auto;
+  top: 38%;
+  background: none;
+}
+#card[class^='u'] {
+  top: 26%;
+  bottom: auto;
+}
+#card.go {
+  animation: cf 0.5s both;
+}
+#card.go b {
+  animation: cb 0.7s cubic-bezier(0.1, 1.3, 0.4, 1) both;
+}
+@keyframes cf {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes cb {
+  from {
+    transform: scale(1.9);
+    letter-spacing: 0.4em;
+    filter: blur(8px);
+  }
+}
+#siege {
+  padding: 5px 12px;
+  background: #a3281ce6;
+  border-radius: 12px;
+  color: #fff;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+#keys {
+  grid-column: 1/-1;
+  display: flex;
+  gap: 2px;
+  padding-top: 4px;
+}
+#keys svg {
+  color: #5d4a3a;
+}
+#keys svg.has {
+  color: var(--c);
+  filter: drop-shadow(0 0 3px var(--c));
+}
+#b-key {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(190px + var(--sab));
+  white-space: nowrap;
+}
+#b-key:active {
+  transform: translate(-50%, 4px);
+}
+#stats {
+  margin: 0;
+  padding: 8px 12px;
+  background: #2e2118d9;
+  border-radius: 14px;
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 1px 10px;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+#stats dt {
+  font-size: 13px;
+}
+#stats dd {
+  margin: 0;
+  text-align: right;
+  color: #fff;
+}
+#stats dd.up {
+  animation: up 0.5s;
+}
+@keyframes up {
+  30% {
+    transform: scale(1.35);
+    color: var(--fire);
+  }
+}
+#mapbtn {
+  position: fixed;
+  right: calc(10px + env(safe-area-inset-right, 0px));
+  top: calc(10px + var(--sat));
+  width: 116px;
+  height: 116px;
+  background: none;
+  border-radius: 16px;
+  padding: 0;
+}
+#snd {
+  position: fixed;
+  right: calc(10px + env(safe-area-inset-right, 0px));
+  top: calc(134px + var(--sat));
+  display: flex;
+  gap: 6px;
+}
+#snd button {
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: #2e2118d9;
+  display: grid;
+  place-items: center;
+}
+#snd button[aria-pressed='false'] {
+  opacity: 0.5;
+}
+#snd button[aria-pressed='false'] .on {
+  display: none;
+}
+#snd button[aria-pressed='true'] .off {
+  display: none;
+}
+#toast {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: calc(196px + var(--sat));
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s;
+  text-shadow:
+    0 2px 0 #2e2118,
+    0 0 8px #2e2118;
+}
+#toast span {
+  white-space: pre-line;
+}
+#toast.on {
+  opacity: 1;
+}
+#toast.low {
+  top: 58%;
+}
+#toast b {
+  display: block;
+  font:
+    400 28px/1.2 'Dela Gothic One',
+    sans-serif;
+}
+#dead {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  background: #1c0f0ab3;
+  pointer-events: none;
+}
+#dead b {
+  font:
+    400 40px/1.2 'Dela Gothic One',
+    sans-serif;
+}
+
+/* ==== 地図・タイトル・引き継ぎ ==== */
+
+#full {
+  position: fixed;
+  inset: 0;
+  background: #1c140edb;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 16px;
+}
+#mapw {
+  position: relative;
+}
+#eras {
+  display: flex;
+  background: #120c09;
+  border-radius: 15px;
+  padding: 4px;
+  gap: 4px;
+}
+#eras button {
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 12px;
+  background: none;
+  font-size: 16px;
+}
+#eras button[aria-pressed='true'] {
+  background: var(--fire);
+  color: #2e2118;
+}
+#eras #e-past[aria-pressed='true'] {
+  background: #b06bff;
+  color: #1c0f2a;
+}
+#mapw button {
+  position: absolute;
+  transform: translate(-50%, -26px);
+  width: 92px;
+  height: 66px;
+  padding: 0;
+  background: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  border-radius: 14px;
+}
+#mapw button span {
+  background: #9dff8a;
+  color: #1f3312;
+  font-size: 13px;
+  padding: 3px 10px;
+  border-radius: 10px;
+  box-shadow: 0 3px 0 #4e8330;
+  white-space: nowrap;
+}
+#mapw button:active span {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #4e8330;
+}
+#mapw button:disabled span {
+  background: #8b8478;
+  color: #2e2118;
+  box-shadow: none;
+}
+#fullm {
+  white-space: pre-line;
+  margin: 0;
+  font-size: 14px;
+  text-align: center;
+  min-height: 20px;
+}
+#full canvas {
+  width: min(92vw, 68vh);
+  height: min(92vw, 68vh);
+  border-radius: 18px;
+}
+.big {
+  background: var(--fire);
+  color: #2e2118;
+  font-size: 18px;
+  padding: 12px 34px;
+  border-radius: 16px;
+  min-height: 48px;
+  box-shadow: 0 5px 0 #b36a10;
+}
+.big:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #b36a10;
+}
+#title {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(56px + var(--sat)) 20px calc(44px + var(--sab));
+  text-align: center;
+  background: linear-gradient(#2e2118cc, #2e211800 34%, #2e211800 58%, #2e2118d9);
+}
+#title h1 {
+  margin: 0;
+  font:
+    400 clamp(38px, 12vw, 60px)/1.1 'Dela Gothic One',
+    sans-serif;
+  text-shadow: 0 5px 0 #2e2118;
+}
+#title p {
+  margin: 0 0 18px;
+  font-size: 15px;
+  line-height: 1.7;
+  text-shadow: 0 1px 4px #2e2118;
+}
+#title .big {
+  font-size: 22px;
+  padding: 14px 52px;
+}
+#title #svst {
+  margin: 14px 0 6px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+#b-mv,
+#mv-x {
+  background: #2e2118cc;
+  border-radius: 13px;
+  min-height: 44px;
+  padding: 0 20px;
+  font-size: 15px;
+}
+#mv {
+  position: fixed;
+  inset: 0;
+  z-index: 14;
+  display: grid;
+  place-content: center;
+  padding: 14px;
+  background: #1c140eeb;
+  overflow: auto;
+}
+#mv > div {
+  width: min(420px, 92vw);
+  display: grid;
+  gap: 9px;
+  background: #2e2118;
+  border: 3px solid #c9a86a;
+  border-radius: 20px;
+  padding: 16px;
+  text-align: center;
+}
+#mv b {
+  font:
+    400 22px/1.2 'Dela Gothic One',
+    sans-serif;
+  color: var(--fire);
+}
+#mv p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+#mv label {
+  font-size: 14px;
+  text-align: left;
+}
+#mv textarea {
+  width: 100%;
+  resize: none;
+  border: 0;
+  border-radius: 10px;
+  padding: 9px;
+  background: #fff3d9;
+  color: #2e2118;
+  font:
+    16px/1.3 ui-monospace,
+    monospace;
+  word-break: break-all;
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+#mv .big {
+  font-size: 16px;
+  padding: 9px;
+  min-height: 44px;
+}
+#mvmsg {
+  min-height: 22px;
+  color: #b8ff9e;
+}
+#mvmsg.ng {
+  color: #ff9a7a;
+}
